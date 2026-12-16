@@ -15,7 +15,7 @@ const inputCls =
   'w-full rounded-xl border border-wine/20 bg-white px-3 py-2.5 font-sans text-base text-neutral-800 outline-none focus:border-wine'
 const buttonCls =
   'inline-flex items-center justify-center gap-2 rounded-full bg-wine px-6 py-2.5 font-sans text-sm font-semibold text-cream shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:opacity-60'
-// Các lớp nổi (nút nhạc, lời chúc, thanh dưới) canh giữa theo cột thiệp: desktop thì cột thiệp là nửa phải (khớp với lưới ở <main>)
+// Các lớp nổi (nút nhạc, lời chúc, thanh dưới) nằm trong cột thiệp: desktop thì cột thiệp là nửa phải (khớp với lưới ở <main>)
 const DESKTOP_COLUMN = 'lg:left-1/2 xl:left-[60%]'
 
 type ModalName = 'wishes' | 'gift' | 'rsvp'
@@ -80,7 +80,9 @@ export default function Invitation() {
       {/* Màn hình rộng (lg trở lên): nửa trái là khung ảnh đứng yên, nửa phải là thiệp cuộn như trên điện thoại */}
       <div className="lg:grid lg:grid-cols-2 xl:grid-cols-[3fr_2fr]">
       <DesktopStage c={c} date={party} current={slide} active={stage === 'open'} />
-      <main className="paper relative mx-auto min-h-dvh w-full max-w-[430px] space-y-16 overflow-x-clip pb-32 shadow-2xl">
+      <main className="paper relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-clip pb-32 shadow-2xl lg:max-w-none">
+        {/* Desktop: nền giấy giãn hết cột phải; nội dung canh giữa, tối đa 640px để chữ không loãng trên màn rất rộng */}
+        <div className="mx-auto max-w-[640px] space-y-16">
         {/* Save the date */}
         <section className="pt-10 text-center">
           <Reveal>
@@ -167,7 +169,7 @@ export default function Invitation() {
               title="Bản đồ địa điểm tiệc cưới"
               src={`https://www.google.com/maps?q=${encodeURIComponent(`${c.venue}, ${c.address}`)}&z=16&output=embed`}
               loading="lazy"
-              className="mt-5 h-60 w-full rounded-2xl border-0 shadow-lg"
+              className="mt-5 h-60 w-full rounded-2xl border-0 shadow-lg lg:h-80"
             />
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.venue}, ${c.address}`)}`}
@@ -245,7 +247,7 @@ export default function Invitation() {
 
         {/* Thank you */}
         <section className="relative">
-          <img src={c.thanksPhoto} alt="" loading="lazy" className="h-[480px] w-full object-cover" />
+          <img src={c.thanksPhoto} alt="" loading="lazy" className="h-[480px] w-full object-cover lg:h-[680px]" />
           <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/75 via-black/20 to-transparent p-6 pb-10 text-center text-white">
             <Reveal>
               <p className="font-script text-6xl">Thank you</p>
@@ -257,13 +259,14 @@ export default function Invitation() {
         <p className="text-center font-script text-3xl">
           {c.groom.name} <Heart className="inline size-4 fill-current" /> {c.bride.name}
         </p>
+        </div>
       </main>
       </div>
 
       {/* Nút nhạc nằm trên cả trang bìa (z-60 > bìa z-50) để tắt/bật được ngay từ lúc mới vào.
           Trên desktop: bìa phủ cả màn hình nên nút nằm giữa; mở thiệp xong thì trượt sang cột thiệp bên phải. */}
       <div
-        className={`pointer-events-none fixed inset-x-0 top-0 z-60 mx-auto flex max-w-[430px] flex-col items-end gap-2 p-3 text-white transition-[left] duration-700 *:pointer-events-auto *:flex *:size-10 *:items-center *:justify-center *:rounded-full *:bg-black/60 *:shadow-lg *:backdrop-blur *:transition *:hover:bg-black/80 ${stage === 'open' ? DESKTOP_COLUMN : ''}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-60 mx-auto flex max-w-[430px] flex-col items-end lg:max-w-none gap-2 p-3 text-white transition-[left] duration-700 *:pointer-events-auto *:flex *:size-10 *:items-center *:justify-center *:rounded-full *:bg-black/60 *:shadow-lg *:backdrop-blur *:transition *:hover:bg-black/80 ${stage === 'open' ? DESKTOP_COLUMN : ''}`}
       >
         {c.music && (
           <button onClick={toggleMusic} aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'}>
@@ -285,7 +288,7 @@ export default function Invitation() {
 
       {stage === 'open' && (
         <>
-          <div className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[430px] flex-col gap-2 p-3 ${DESKTOP_COLUMN}`}>
+          <div className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[430px] flex-col gap-2 p-3 lg:max-w-[640px] ${DESKTOP_COLUMN}`}>
             {showWishes && <Ticker wishes={wishes} />}
             <div className="pointer-events-auto flex items-center gap-2 font-sans text-sm text-white">
               <button onClick={() => setModal('wishes')} className="flex-1 rounded-full bg-black/45 px-4 py-2.5 text-left backdrop-blur transition hover:bg-black/60">
@@ -492,7 +495,7 @@ function Countdown({ to }: { to: Date }) {
     [s % 60, 'giây'],
   ] as const
   return (
-    <div className="mt-8 grid grid-cols-4 text-gold">
+    <div className="mx-auto mt-8 grid max-w-md grid-cols-4 text-gold">
       {parts.map(([value, unit]) => (
         <div key={unit}>
           <p className="font-display text-2xl tabular-nums">{value}</p>
@@ -509,7 +512,7 @@ function Calendar({ date }: { date: Date }) {
   const blanks = (new Date(year, month, 1).getDay() + 6) % 7 // tuần bắt đầu từ thứ Hai
   const days = new Date(year, month + 1, 0).getDate()
   return (
-    <div className="mt-6 grid grid-cols-7 gap-y-2 rounded-3xl bg-white/10 px-3 py-4 text-lg">
+    <div className="mx-auto mt-6 grid max-w-md grid-cols-7 gap-y-2 rounded-3xl bg-white/10 px-3 py-4 text-lg">
       {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
         <span key={d} className="text-xs opacity-60">
           {d}
