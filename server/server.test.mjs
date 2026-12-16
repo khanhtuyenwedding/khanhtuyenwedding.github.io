@@ -25,11 +25,10 @@ test('khách gửi RSVP và lời chúc, dữ liệu được làm sạch và l�
   assert.equal(status, 200)
   assert.deepEqual({ name: row.name, guests: row.guests, hack: row.hack }, { name: 'An', guests: 10, hack: undefined })
 
-  const seeded = (await call('GET', '/wishes'))[1].length // database mới có sẵn lời chúc mẫu
-  assert.ok(seeded > 0)
+  assert.deepEqual((await call('GET', '/wishes'))[1], []) // database mới không có lời chúc nào
   assert.equal((await call('POST', '/wishes', { name: 'An' }))[0], 400) // thiếu lời chúc
   assert.equal((await call('POST', '/wishes', { name: 'An', message: 'Hạnh phúc!' }))[0], 200)
-  assert.equal((await call('GET', '/wishes'))[1].length, seeded + 1) // lời chúc công khai, không cần mật khẩu
+  assert.equal((await call('GET', '/wishes'))[1].length, 1) // lời chúc công khai, không cần mật khẩu
 
   const saved = JSON.parse(readFileSync(DB_FILE, 'utf8'))
   assert.equal(saved.rsvps.length, 1)

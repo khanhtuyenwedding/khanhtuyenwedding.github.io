@@ -3,3 +3,4 @@ dist
 .env
 server/db.json
 server/db.json.tmp
+anh-zalo/

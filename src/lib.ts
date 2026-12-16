@@ -52,10 +52,10 @@ export const defaultContent: Content = {
     { label: 'Mừng cưới chú rể', bank: 'Vietcombank', account: '0123456789', holder: 'TEN CHU TAI KHOAN', qr: '' },
     { label: 'Mừng cưới cô dâu', bank: 'Techcombank', account: '9876543210', holder: 'TEN CHU TAI KHOAN', qr: '' },
   ],
-  // Đang dùng 4 ảnh mẫu (cuoi-1..4.jpg) lặp lại cho đủ 10 ô — thay bằng ảnh thật của cô dâu chú rể trước khi đưa lên mạng
-  coverPhoto: 'images/cuoi-1.jpg',
-  photos: Array.from({ length: 10 }, (_, i) => `images/cuoi-${(i % 4) + 1}.jpg`), // slideshow + album; thêm bớt tuỳ ý trong admin
-  thanksPhoto: 'images/cuoi-2.jpg',
+  // Ảnh cưới thật (kt-*.jpg), cắt từ ảnh chụp màn hình Khánh gửi qua Zalo; bản đã cắt của cả 62 ảnh nằm ở anh-zalo/ (không đưa lên git)
+  coverPhoto: 'images/kt-cover.jpg',
+  photos: Array.from({ length: 10 }, (_, i) => `images/kt-${String(i + 1).padStart(2, '0')}.jpg`), // slideshow + album; thêm bớt tuỳ ý trong admin
+  thanksPhoto: 'images/kt-thanks.jpg',
   thanks:
     'Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà ý nghĩa nhất, và chúng mình rất trân quý khi được cùng bạn chia sẻ niềm hạnh phúc trong ngày trọng đại này.',
   music: 'music.wav', // Canon in D tiếng hộp nhạc (tự tổng hợp); thay bằng file mp3 của bạn nếu muốn

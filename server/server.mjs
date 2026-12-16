@@ -10,20 +10,7 @@ const ORIGIN = process.env.CORS_ORIGIN || '*'
 const FILE = process.env.DB_FILE || fileURLToPath(new URL('./db.json', import.meta.url))
 if (!PASSWORD) throw new Error('Thiếu biến môi trường ADMIN_PASSWORD')
 
-// Lời chúc mẫu để dải lời chúc không trống lúc mới mở thiệp. Chỉ nạp khi tạo database lần đầu;
-// xoá trong trang admin là mất hẳn, không tự mọc lại.
-const SEED_WISHES = [
-  ['Minh Anh', 'Chúc hai bạn trăm năm hạnh phúc, mãi yêu thương nhau như ngày đầu! 💕'],
-  ['Hoàng Nam', 'Chúc mừng Khánh và Tuyền! Sớm có tin vui nha 🎉'],
-  ['Thu Trang', 'Cô dâu hôm nay xinh nhất! Chúc hai em luôn nắm tay nhau thật chặt 💐'],
-  ['Đức Huy', 'Chúc Khánh yên bề gia thất, vợ chồng hòa thuận, làm ăn phát đạt!'],
-  ['Ngọc Hân', 'Mãi hạnh phúc nha hai bạn, đám cưới nhất định phải thật vui đó ❤️'],
-  ['Bảo Long', 'Happy wedding! Chúc hai bạn một hành trình mới thật nhiều tiếng cười 🥂'],
-  ['Cô Lan', 'Cô chúc hai con sống với nhau đến đầu bạc răng long, con cháu đầy đàn.'],
-  ['Quỳnh Như', 'Chúc cô dâu chú rể trọn đời bên nhau, yêu nhau mãi nhé! 🌸'],
-].map(([name, message]) => ({ id: randomUUID(), name, message, at: new Date().toISOString() }))
-
-const db = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : { site: null, rsvps: [], wishes: SEED_WISHES }
+const db = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : { site: null, rsvps: [], wishes: [] }
 // ponytail: ghi lại cả file (đồng bộ) mỗi lần thay đổi — thừa sức cho một đám cưới; đổi sang SQLite nếu dữ liệu lớn.
 const save = () => {
   writeFileSync(FILE + '.tmp', JSON.stringify(db, null, 2))
