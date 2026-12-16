@@ -14,7 +14,9 @@ const guest = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60
 const inputCls =
   'w-full rounded-xl border border-wine/20 bg-white px-3 py-2.5 font-sans text-base text-neutral-800 outline-none focus:border-wine'
 const buttonCls =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-wine px-6 py-2.5 font-sans text-sm font-semibold text-cream shadow-md transition active:scale-95 disabled:opacity-60'
+  'inline-flex items-center justify-center gap-2 rounded-full bg-wine px-6 py-2.5 font-sans text-sm font-semibold text-cream shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:opacity-60'
+// Các lớp nổi (nút nhạc, lời chúc, thanh dưới) canh giữa theo cột thiệp: desktop thì cột thiệp là nửa phải (khớp với lưới ở <main>)
+const DESKTOP_COLUMN = 'lg:left-1/2 xl:left-[60%]'
 
 type ModalName = 'wishes' | 'gift' | 'rsvp'
 
@@ -45,6 +47,7 @@ export default function Invitation() {
     // người dùng chạm vào trang → khi đó nhạc sẽ bật ở cú chạm mở phong bì (xem openEnvelope).
     audio.current?.play().catch(() => {})
   }, [c?.music])
+  const slide = useSlide(c?.photos.length ?? 0) // một nhịp đổi ảnh chung cho slideshow trong thiệp và khung ảnh lớn trên desktop
 
   if (!c) return <div className="paper fixed inset-0" />
 
@@ -74,7 +77,10 @@ export default function Invitation() {
         {stage !== 'open' && <Cover key="cover" c={c} opening={stage === 'opening'} onOpen={openEnvelope} />}
       </AnimatePresence>
 
-      <main className="paper relative mx-auto min-h-dvh max-w-[430px] space-y-16 overflow-x-clip pb-32 shadow-2xl">
+      {/* Màn hình rộng (lg trở lên): nửa trái là khung ảnh đứng yên, nửa phải là thiệp cuộn như trên điện thoại */}
+      <div className="lg:grid lg:grid-cols-2 xl:grid-cols-[3fr_2fr]">
+      <DesktopStage c={c} date={party} current={slide} active={stage === 'open'} />
+      <main className="paper relative mx-auto min-h-dvh w-full max-w-[430px] space-y-16 overflow-x-clip pb-32 shadow-2xl">
         {/* Save the date */}
         <section className="pt-10 text-center">
           <Reveal>
@@ -127,8 +133,8 @@ export default function Invitation() {
         </section>
 
         {c.photos.length > 0 && (
-          <Reveal className="px-6">
-            <Slideshow photos={c.photos} />
+          <Reveal className="px-6 lg:hidden">
+            <Slideshow photos={c.photos} current={slide} />
           </Reveal>
         )}
 
@@ -230,7 +236,7 @@ export default function Invitation() {
             <div className="mt-6 columns-2 gap-3">
               {c.photos.map((src, i) => (
                 <Reveal key={i} delay={(i % 2) * 0.15} className="mb-3 break-inside-avoid">
-                  <img src={src} alt="" loading="lazy" className="w-full rounded-xl shadow-md" />
+                  <img src={src} alt="" loading="lazy" className="w-full rounded-xl shadow-md transition duration-500 hover:scale-[1.03] hover:shadow-xl" />
                 </Reveal>
               ))}
             </div>
@@ -252,9 +258,13 @@ export default function Invitation() {
           {c.groom.name} <Heart className="inline size-4 fill-current" /> {c.bride.name}
         </p>
       </main>
+      </div>
 
-      {/* Nút nhạc nằm trên cả trang bìa (z-60 > bìa z-50) để tắt/bật được ngay từ lúc mới vào */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-60 mx-auto flex max-w-[430px] flex-col items-end gap-2 p-3 text-white *:pointer-events-auto *:flex *:size-10 *:items-center *:justify-center *:rounded-full *:bg-black/60 *:shadow-lg *:backdrop-blur">
+      {/* Nút nhạc nằm trên cả trang bìa (z-60 > bìa z-50) để tắt/bật được ngay từ lúc mới vào.
+          Trên desktop: bìa phủ cả màn hình nên nút nằm giữa; mở thiệp xong thì trượt sang cột thiệp bên phải. */}
+      <div
+        className={`pointer-events-none fixed inset-x-0 top-0 z-60 mx-auto flex max-w-[430px] flex-col items-end gap-2 p-3 text-white transition-[left] duration-700 *:pointer-events-auto *:flex *:size-10 *:items-center *:justify-center *:rounded-full *:bg-black/60 *:shadow-lg *:backdrop-blur *:transition *:hover:bg-black/80 ${stage === 'open' ? DESKTOP_COLUMN : ''}`}
+      >
         {c.music && (
           <button onClick={toggleMusic} aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'}>
             {playing ? <Music className="size-5 animate-[spin_4s_linear_infinite]" /> : <VolumeX className="size-5" />}
@@ -275,10 +285,10 @@ export default function Invitation() {
 
       {stage === 'open' && (
         <>
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[430px] flex-col gap-2 p-3">
+          <div className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[430px] flex-col gap-2 p-3 ${DESKTOP_COLUMN}`}>
             {showWishes && <Ticker wishes={wishes} />}
             <div className="pointer-events-auto flex items-center gap-2 font-sans text-sm text-white">
-              <button onClick={() => setModal('wishes')} className="flex-1 rounded-full bg-black/45 px-4 py-2.5 text-left backdrop-blur">
+              <button onClick={() => setModal('wishes')} className="flex-1 rounded-full bg-black/45 px-4 py-2.5 text-left backdrop-blur transition hover:bg-black/60">
                 Gửi lời chúc…
               </button>
               <HeartShooter />
@@ -290,7 +300,6 @@ export default function Invitation() {
               </RoundButton>
             </div>
           </div>
-          <DesktopQr />
         </>
       )}
 
@@ -421,16 +430,21 @@ function Names({ c, className = '' }: { c: Content; className?: string }) {
   )
 }
 
-/** Ảnh lớn tự đổi mỗi 5 giây (mờ dần + thu phóng nhẹ); vuốt ngang, bấm mũi tên hoặc chấm tròn để đổi tay. */
-function Slideshow({ photos }: { photos: string[] }) {
+/** Số thứ tự ảnh đang hiện, tự tăng mỗi 5 giây. */
+function useSlide(count: number) {
   const [index, setIndex] = useState(0)
-  const count = photos.length
-  const current = index % count // phòng khi danh sách ảnh bị rút ngắn
+  const current = count ? index % count : 0 // phòng khi danh sách ảnh bị rút ngắn
   useEffect(() => {
     if (count < 2) return
     const timer = setTimeout(() => setIndex((current + 1) % count), 5000)
     return () => clearTimeout(timer)
   }, [current, count])
+  return current
+}
+
+/** Ảnh lớn trong thiệp, tự đổi theo useSlide (mờ dần + thu phóng nhẹ). */
+function Slideshow({ photos, current }: { photos: string[]; current: number }) {
+  const count = photos.length
   return (
     <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-wine/10 shadow-xl">
       <AnimatePresence initial={false}>
@@ -721,16 +735,76 @@ const share = () =>
     ? navigator.share({ title: document.title, url: location.href }).catch(() => {})
     : navigator.clipboard.writeText(location.href).then(() => alert('Đã sao chép liên kết thiệp'))
 
+/**
+ * Chỉ hiện trên màn hình rộng: nửa trái đứng yên khi cuộn. Ảnh cưới nằm trong khung trắng (giữ nguyên tỉ lệ,
+ * ảnh dọc hay ngang đều không bị cắt), phía sau là chính ảnh đó phóng to làm mờ.
+ */
+function DesktopStage({ c, date, current, active }: { c: Content; date: Date; current: number; active: boolean }) {
+  const photo = c.photos[current] ?? c.coverPhoto
+  // Các khối lần lượt trồi lên sau khi phong bì mở
+  const enter = (delay: number) => ({
+    initial: { opacity: 0, y: 28 },
+    animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 },
+    transition: { duration: 0.9, delay: active ? delay : 0, ease: 'easeOut' as const },
+  })
+  return (
+    <aside className="sticky top-0 hidden h-dvh self-start overflow-hidden bg-wine-dark text-cream lg:block">
+      <AnimatePresence initial={false}>
+        <motion.img
+          key={current}
+          src={photo}
+          alt=""
+          className="absolute inset-0 size-full scale-125 object-cover blur-3xl brightness-50"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.6 }}
+        />
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-linear-to-b from-wine-dark/60 via-transparent to-wine-dark/75" />
+      <div className="relative flex h-full flex-col items-center justify-center gap-7 p-10 text-center">
+        <motion.p {...enter(0.3)} className="font-display text-base tracking-[0.3em] text-gold uppercase italic">
+          {c.coverTitle}
+        </motion.p>
+        <motion.div {...enter(0.5)} className="relative h-[56dvh] w-full">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={current}
+              src={photo}
+              alt={`Ảnh cưới ${current + 1}`}
+              className="absolute inset-0 m-auto max-h-full max-w-full rounded-md border-[10px] border-white shadow-[0_30px_80px_rgba(0,0,0,.55)]"
+              initial={{ opacity: 0, scale: 0.94, rotate: current % 2 ? 3 : -3 }}
+              animate={{ opacity: 1, scale: 1, rotate: current % 2 ? 1.2 : -1.2 }}
+              exit={{ opacity: 0, scale: 1.04 }}
+              transition={{ duration: 1.2, ease: 'easeInOut' }}
+            />
+          </AnimatePresence>
+        </motion.div>
+        <motion.div {...enter(0.7)}>
+          <p className="font-script text-[clamp(2.25rem,3.6vw,3.75rem)] leading-tight text-balance">
+            {c.groom.name} &amp; {c.bride.name}
+          </p>
+          <p className="mt-4 font-display text-lg tracking-[0.35em]">
+            {pad(date.getDate())} . {pad(date.getMonth() + 1)} . {date.getFullYear()}
+          </p>
+          <p className="mt-1 tracking-wide opacity-80">{c.venue}</p>
+        </motion.div>
+      </div>
+      <DesktopQr />
+    </aside>
+  )
+}
+
 function DesktopQr() {
   const [open, setOpen] = useState(true)
   if (!open) return null
   return (
-    <div className="fixed right-6 bottom-6 z-30 hidden rounded-2xl bg-white p-4 text-center font-sans text-xs text-neutral-600 shadow-xl lg:block">
+    <div className="absolute bottom-6 left-6 rounded-2xl bg-white/95 p-3 text-center font-sans text-xs text-neutral-600 shadow-xl">
       <button aria-label="Đóng" onClick={() => setOpen(false)} className="absolute top-1.5 right-1.5">
         <X className="size-4" />
       </button>
-      <QRCodeSVG value={location.href} size={110} fgColor="#45121a" className="mx-auto mt-2" />
-      <p className="mt-2 w-28">Quét mã QR để xem trên điện thoại</p>
+      <QRCodeSVG value={location.href} size={88} fgColor="#45121a" className="mx-auto mt-2" />
+      <p className="mt-2 w-24">Quét mã để xem trên điện thoại</p>
     </div>
   )
 }
