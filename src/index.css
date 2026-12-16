@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wine: #5b1a21;
+  --color-wine-dark: #45121a;
+  --color-cream: #f6efe2;
+  --color-paper: #e9dfcd;
+  --color-gold: #c8a264;
+  --font-serif: "Cormorant Garamond", "Times New Roman", serif;
+  --font-display: "Playfair Display", "Cormorant Garamond", serif;
+  --font-script: "Great Vibes", "Dancing Script", cursive;
+}
+
+body {
+  @apply bg-paper font-serif text-wine antialiased;
+  font-variant-numeric: lining-nums; /* Cormorant mặc định dùng số kiểu cổ: "1" trông như chữ "I" */
+}
+
+/* Tailwind v4 để nút bấm dùng con trỏ mặc định → trả lại bàn tay cho mọi thứ bấm được */
+@layer base {
+  button:not(:disabled),
+  a[href],
+  select,
+  label:has(input),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Nền giấy kem cho thiệp */
+.paper {
+  background:
+    radial-gradient(120% 50% at 50% 0%, #fdf9f1 0%, transparent 70%),
+    radial-gradient(90% 40% at 50% 100%, #efe4d0 0%, transparent 70%),
+    var(--color-cream);
+}
+
+/* Nắp phong bì: lật quanh mép trên (scaleY -1 trên SVG thay cho rotateX) */
+.flap {
+  transform-box: fill-box;
+  transform-origin: top;
+  transition: transform 0.8s ease-in-out, fill 0.8s;
+}
