@@ -24,6 +24,7 @@ npm run dev               # trang thiệp ở http://localhost:5173 (tự proxy 
 - **Danh sách khách và "đã mời":** lưu trên server nên mở admin ở máy nào cũng thấy như nhau. Gõ tên xong bấm ra ngoài ô là lưu; nếu máy khác vừa sửa thì trang báo tải lại thay vì ghi đè.
 - **Tải danh sách khách:** tab *Khách mời* → *Tải file Excel (.xlsx)*.
 - **Link mời riêng từng khách:** `#/admin` → tab *Link mời* → dán danh sách tên (mỗi dòng một tên) → sao chép link từng người. Link có dạng `…/?to=Tên khách`: thiệp hiện "Trân trọng kính mời …" trên bìa và điền sẵn tên vào form xác nhận. Link chung (không có `?to=`) vẫn dùng bình thường.
+- **Bản thiệp nhà gái:** thêm `?nha=gai` vào link (hoặc chọn "Nhà gái" ở tab *Link mời*): tên cô dâu và nhà gái đứng trước, "lễ vu quy" thay "lễ thành hôn", tông hồng. Thông tin ngày giờ, địa điểm vẫn dùng chung một bộ với bản nhà trai.
 - **Tiêu đề/ảnh khi chia sẻ link (Zalo, Facebook):** sửa tay các thẻ `<title>` và `og:*` trong `index.html`.
 
 ## Deploy

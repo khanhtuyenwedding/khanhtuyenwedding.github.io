@@ -27,6 +27,29 @@ body {
   }
 }
 
+/* Bản thiệp nhà gái (?nha=gai): tông hồng mận thay đỏ rượu. Chỉ đổi biến màu, bố cục giữ nguyên. */
+html[data-nha="gai"] {
+  --color-wine: #8e3550;
+  --color-wine-dark: #6d2740;
+  --color-cream: #fbf1ee;
+  --color-paper: #efd9d6;
+  --color-gold: #d4ad6a; /* sáng hơn một chút để còn đọc được trên nền hồng */
+}
+html[data-nha="gai"] .paper {
+  background:
+    radial-gradient(120% 50% at 50% 0%, #fffaf8 0%, transparent 70%),
+    radial-gradient(90% 40% at 50% 100%, #f3dcd8 0%, transparent 70%),
+    var(--color-cream);
+}
+/* Chữ vàng trên các khối nền hồng cần sáng hơn nữa mới đọc được (nhãn "Nhà gái", đồng hồ đếm ngược) */
+html[data-nha="gai"] :is(.bg-wine, .bg-wine-dark) {
+  --color-gold: #f0d7a4;
+}
+/* Phong bì vẽ bằng SVG với màu đỏ rượu cố định: xoay tông sang hồng thay vì khai lại từng màu */
+html[data-nha="gai"] .tint {
+  filter: hue-rotate(-12deg) saturate(0.9) brightness(1.5) drop-shadow(0 14px 22px rgb(90 30 50 / 0.3));
+}
+
 /* Nền giấy kem cho thiệp */
 .paper {
   background:

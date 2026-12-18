@@ -10,6 +10,11 @@ const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 const initial = (name: string) => name.trim().split(/\s+/).at(-1)?.[0] ?? ''
 // Link mời riêng: .../?to=Tên khách → hiện tên trên bìa và điền sẵn vào form (tạo link ở trang admin)
 const guest = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60) ?? ''
+// Bản thiệp nhà gái: .../?nha=gai → tên cô dâu và nhà gái đứng trước, "lễ vu quy" thay "lễ thành hôn", tông hồng (index.css)
+const brideSide = new URLSearchParams(location.search).get('nha') === 'gai'
+if (brideSide) document.documentElement.dataset.nha = 'gai'
+const couple = (c: Content) => (brideSide ? [c.bride, c.groom] : [c.groom, c.bride])
+const rite = brideSide ? 'lễ vu quy' : 'lễ thành hôn'
 
 const inputCls =
   'w-full rounded-xl border border-wine/20 bg-white px-3 py-2.5 font-sans text-base text-neutral-800 outline-none focus:border-wine'
@@ -92,7 +97,7 @@ export default function Invitation() {
             <OpenEnvelope>
               <img
                 src={c.coverPhoto}
-                alt={`${c.groom.name} và ${c.bride.name}`}
+                alt={`${couple(c)[0].name} và ${couple(c)[1].name}`}
                 className="absolute top-0 left-[78px] h-[270px] w-[192px] rotate-6 rounded-[3px] border-[6px] border-white object-cover shadow-[0_10px_28px_rgba(60,15,20,.35)]"
               />
             </OpenEnvelope>
@@ -109,9 +114,9 @@ export default function Invitation() {
             <Heading>Thông tin lễ cưới</Heading>
           </Reveal>
           <Reveal className="mt-6 grid grid-cols-2 divide-x divide-cream/30 text-[15px] leading-relaxed">
-            {[c.groom, c.bride].map((p, i) => (
+            {couple(c).map((p, i) => (
               <div key={i} className="px-2">
-                <p className="text-xs tracking-widest text-gold uppercase">{i ? 'Nhà gái' : 'Nhà trai'}</p>
+                <p className="text-xs tracking-widest text-gold uppercase">{p === c.bride ? 'Nhà gái' : 'Nhà trai'}</p>
                 <p className="mt-1 opacity-80">Ông Bà</p>
                 <p className="font-semibold">{p.father}</p>
                 <p className="font-semibold">{p.mother}</p>
@@ -120,13 +125,13 @@ export default function Invitation() {
             ))}
           </Reveal>
           <Reveal className="mt-10 text-base tracking-wide uppercase">
-            Trân trọng báo tin lễ thành hôn
+            Trân trọng báo tin {rite}
             <br />
             của con chúng tôi
           </Reveal>
           <Names c={c} className="mt-8" />
           <Reveal className="mt-8 text-[17px] tracking-wide uppercase">
-            Lễ thành hôn được cử hành
+            {rite} được cử hành
             <br />
             {c.ceremonyPlace}
             <p className="mt-4">Vào lúc {clock(ceremony)}</p>
@@ -259,7 +264,7 @@ export default function Invitation() {
         </section>
 
         <p className="text-center font-script text-3xl">
-          {c.groom.name} <Heart className="inline size-4 fill-current" /> {c.bride.name}
+          {couple(c)[0].name} <Heart className="inline size-4 fill-current" /> {couple(c)[1].name}
         </p>
         </div>
       </main>
@@ -350,7 +355,7 @@ function Cover({ c, opening, onOpen }: { c: Content; opening: boolean; onOpen: (
       <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}>
         <p className="font-display text-xl">{c.coverTitle}</p>
         <p className="mt-3 font-script text-5xl leading-tight">
-          {c.groom.name} &amp; {c.bride.name}
+          {couple(c)[0].name} &amp; {couple(c)[1].name}
         </p>
         {guest && (
           <p className="mt-5 text-sm tracking-[0.2em] uppercase">
@@ -365,7 +370,7 @@ function Cover({ c, opening, onOpen }: { c: Content; opening: boolean; onOpen: (
         transition={{ duration: 1, delay: 0.3 }}
         className="relative mt-14 w-[min(88vw,400px)]"
       >
-        <svg viewBox="0 0 300 210" className="w-full overflow-visible drop-shadow-[0_18px_28px_rgba(60,15,20,.4)]">
+        <svg viewBox="0 0 300 210" className="tint w-full overflow-visible drop-shadow-[0_18px_28px_rgba(60,15,20,.4)]">
           <EnvelopeDefs />
           <rect width="300" height="210" rx="14" fill="#48131a" />
           <g clipPath="url(#env-clip)">
@@ -425,13 +430,13 @@ function Names({ c, className = '' }: { c: Content; className?: string }) {
   return (
     <div className={`font-display ${className}`}>
       <Reveal>
-        <p className="text-[42px] leading-tight">{c.groom.name}</p>
+        <p className="text-[42px] leading-tight">{couple(c)[0].name}</p>
       </Reveal>
       <Reveal delay={0.2}>
         <p className="font-script text-6xl leading-none text-gold">&amp;</p>
       </Reveal>
       <Reveal delay={0.4}>
-        <p className="text-[42px] leading-tight">{c.bride.name}</p>
+        <p className="text-[42px] leading-tight">{couple(c)[1].name}</p>
       </Reveal>
     </div>
   )
@@ -549,7 +554,7 @@ const calendarUrl = (c: Content, start: Date) =>
   'https://calendar.google.com/calendar/render?' +
   new URLSearchParams({
     action: 'TEMPLATE',
-    text: `Đám cưới ${c.groom.name} & ${c.bride.name}`,
+    text: `Đám cưới ${couple(c)[0].name} & ${couple(c)[1].name}`,
     dates: `${stamp(start)}/${stamp(new Date(start.getTime() + 3 * 3_600_000))}`,
     location: `${c.venue}, ${c.address}`,
     ctz: 'Asia/Ho_Chi_Minh',
@@ -560,9 +565,9 @@ function Seal({ c, className = '' }: { c: Content; className?: string }) {
     <div
       className={`flex size-12 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f3dfae,#b98a45)] font-display text-sm text-wine shadow-lg ring-1 ring-[#a87b3a]/70 ring-inset ${className}`}
     >
-      {initial(c.groom.name)}
+      {initial(couple(c)[0].name)}
       <span className="mx-px text-[9px]">&amp;</span>
-      {initial(c.bride.name)}
+      {initial(couple(c)[1].name)}
     </div>
   )
 }
@@ -595,12 +600,12 @@ const EnvelopeDefs = () => (
 function OpenEnvelope({ children }: { children: ReactNode }) {
   return (
     <>
-      <svg viewBox="0 0 300 370" className="absolute inset-0 size-full">
+      <svg viewBox="0 0 300 370" className="tint absolute inset-0 size-full">
         <path d="M8 162 138 52q12-10 24 0l130 110Z" fill="#3a0f15" />
         <rect y="150" width="300" height="220" rx="14" fill="#3f1117" />
       </svg>
       {children}
-      <svg viewBox="0 0 300 370" className="absolute inset-0 size-full drop-shadow-[0_14px_22px_rgba(60,15,20,.35)]">
+      <svg viewBox="0 0 300 370" className="tint absolute inset-0 size-full drop-shadow-[0_14px_22px_rgba(60,15,20,.35)]">
         <EnvelopeDefs />
         <path d="M0 164q0-12 10-5l128 92q12 8 24 0l128-92q10-7 10 5v192q0 14-14 14H14q-14 0-14-14Z" fill="url(#env-body)" />
         <path d="M6 366 138 268q12-9 24 0l132 98" fill="none" stroke="#2b0a0f" strokeOpacity=".22" strokeWidth="1.5" />
@@ -789,7 +794,7 @@ function DesktopStage({ c, date, current, active }: { c: Content; date: Date; cu
         </motion.div>
         <motion.div {...enter(0.7)}>
           <p className="font-script text-[clamp(2.25rem,3.6vw,3.75rem)] leading-tight text-balance">
-            {c.groom.name} &amp; {c.bride.name}
+            {couple(c)[0].name} &amp; {couple(c)[1].name}
           </p>
           <p className="mt-4 font-display text-lg tracking-[0.35em]">
             {pad(date.getDate())} . {pad(date.getMonth() + 1)} . {date.getFullYear()}
@@ -867,7 +872,7 @@ function RsvpForm({ c }: { c: Content }) {
     api('/rsvps', { method: 'POST', body: JSON.stringify({ ...f, attending: f.attending === 'yes', guests: Number(f.guests) }) }),
   )
   if (status === 'done')
-    return <p className="py-6 text-center text-xl">Cảm ơn bạn! {c.groom.name} và {c.bride.name} đã nhận được xác nhận.</p>
+    return <p className="py-6 text-center text-xl">Cảm ơn bạn! {couple(c)[0].name} và {couple(c)[1].name} đã nhận được xác nhận.</p>
   const radio = 'flex flex-1 cursor-pointer items-center gap-2 rounded-xl border border-wine/20 bg-white px-3 py-2.5 has-checked:border-wine has-checked:bg-wine/10'
   return (
     <form onSubmit={onSubmit} className="space-y-3 font-sans text-sm">
@@ -888,7 +893,7 @@ function RsvpForm({ c }: { c: Content }) {
             </option>
           ))}
         </select>
-        <select name="side" aria-label="Bạn là khách của" className={inputCls}>
+        <select name="side" aria-label="Bạn là khách của" defaultValue={brideSide ? 'bride' : 'groom'} className={inputCls}>
           <option value="groom">Khách nhà trai</option>
           <option value="bride">Khách nhà gái</option>
         </select>

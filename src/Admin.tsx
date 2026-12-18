@@ -151,10 +151,12 @@ function InviteLinks({ rsvps, opens, password }: { rsvps: Rsvp[]; opens: Open[];
     persist(names, next)
   }
   const base = location.origin + location.pathname
+  // ponytail: chọn bản thiệp cho cả danh sách đang hiện, không lưu nhà trai/nhà gái theo từng khách; cần thì thêm cột "bên" vào danh sách khách trên server
+  const [brideSide, setBrideSide] = useState(false)
   const rows = guestNames(names).map((name) => ({
     name,
     invited: invited.includes(name.toLowerCase()),
-    url: `${base}?to=${encodeURIComponent(name)}`,
+    url: `${base}?to=${encodeURIComponent(name)}${brideSide ? '&nha=gai' : ''}`,
     // Khớp theo tên (form được điền sẵn từ link); khách tự sửa tên thì sẽ hiện là chưa phản hồi
     reply: rsvps.find((r) => r.name.toLowerCase() === name.toLowerCase()),
     open: opens.find((o) => o.name.toLowerCase() === name.toLowerCase()),
@@ -184,6 +186,13 @@ function InviteLinks({ rsvps, opens, password }: { rsvps: Rsvp[]; opens: Open[];
       </p>
       {rows.length > 0 && (
         <>
+          <label className="block">
+            Tạo link theo bản thiệp{' '}
+            <select value={brideSide ? 'gai' : 'trai'} onChange={(e) => setBrideSide(e.target.value === 'gai')} className="ml-1 rounded border px-2 py-1">
+              <option value="trai">Nhà trai (đỏ rượu, tên chú rể trước)</option>
+              <option value="gai">Nhà gái (hồng, tên cô dâu trước, lễ vu quy)</option>
+            </select>
+          </label>
           <button className={btnCls} onClick={() => copy('all', rows.map((r) => `${r.name}: ${r.url}`).join('\n'))}>
             {copied === 'all' ? 'Đã sao chép' : `Sao chép cả ${rows.length} link`}
           </button>
