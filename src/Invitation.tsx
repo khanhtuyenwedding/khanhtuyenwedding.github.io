@@ -212,7 +212,8 @@ export default function Invitation() {
           </Reveal>
         </section>
 
-        {/* Mừng cưới */}
+        {/* Mừng cưới: chỉ hiện khi có tài khoản (thêm trong admin) */}
+        {c.gifts.length > 0 && (
         <section className="text-center">
           <Reveal>
             <Heading>Mừng cưới</Heading>
@@ -228,6 +229,7 @@ export default function Invitation() {
             <p className="text-base opacity-70">Chạm vào trái tim để gửi quà mừng</p>
           </Reveal>
         </section>
+        )}
 
         {/* Album */}
         {c.photos.length > 1 && (
@@ -295,9 +297,11 @@ export default function Invitation() {
                 Gửi lời chúc…
               </button>
               <HeartShooter />
-              <RoundButton label="Quà mừng" onClick={() => setModal('gift')}>
-                <Gift className="size-5" />
-              </RoundButton>
+              {c.gifts.length > 0 && (
+                <RoundButton label="Quà mừng" onClick={() => setModal('gift')}>
+                  <Gift className="size-5" />
+                </RoundButton>
+              )}
               <RoundButton label="Chia sẻ" onClick={share}>
                 <Share2 className="size-5" />
               </RoundButton>

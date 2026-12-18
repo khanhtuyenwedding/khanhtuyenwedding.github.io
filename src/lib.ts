@@ -47,11 +47,9 @@ export const defaultContent: Content = {
   partyLunar: 'Nhằm ngày 25 tháng 11 năm Bính Ngọ',
   venue: 'Nhà hàng Công Đoàn',
   address: '278 Nguyễn Huệ, Phường Tuy Hòa, Tỉnh Đắk Lắk',
-  dressCode: ['#1c1c1c', '#7a1f2b', '#e9dcc6'],
-  gifts: [
-    { label: 'Mừng cưới chú rể', bank: 'Vietcombank', account: '0123456789', holder: 'TEN CHU TAI KHOAN', qr: '' },
-    { label: 'Mừng cưới cô dâu', bank: 'Techcombank', account: '9876543210', holder: 'TEN CHU TAI KHOAN', qr: '' },
-  ],
+  // Cô dâu chú rể chọn: trang phục tự do, không nhận mừng cưới qua thiệp. Hai mục tự ẩn khi để trống; thêm lại trong admin nếu đổi ý.
+  dressCode: [],
+  gifts: [],
   // Ảnh cưới thật (kt-*.jpg), cắt từ ảnh chụp màn hình Khánh gửi qua Zalo; bản đã cắt của cả 62 ảnh nằm ở anh-zalo/ (không đưa lên git)
   coverPhoto: 'images/kt-cover.jpg',
   photos: Array.from({ length: 10 }, (_, i) => `images/kt-${String(i + 1).padStart(2, '0')}.jpg`), // slideshow + album; thêm bớt tuỳ ý trong admin
