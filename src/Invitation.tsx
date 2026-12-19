@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { CalendarPlus, Check, Copy, Gift, Heart, MapPin, MessageCircle, MessageCircleOff, Music, Send, Share2, VolumeX, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { api, loadContent, useForm, type Content, type GiftAccount, type Wish } from './lib'
+import { api, brideHost, loadContent, useForm, type Content, type GiftAccount, type Wish } from './lib'
 
 const WEEKDAYS = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -10,8 +10,9 @@ const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 const initial = (name: string) => name.trim().split(/\s+/).at(-1)?.[0] ?? ''
 // Link mời riêng: .../?to=Tên khách → hiện tên trên bìa và điền sẵn vào form (tạo link ở trang admin)
 const guest = new URLSearchParams(location.search).get('to')?.trim().slice(0, 60) ?? ''
-// Bản thiệp nhà gái: .../?nha=gai → tên cô dâu và nhà gái đứng trước, "lễ vu quy" thay "lễ thành hôn", tông hồng (index.css)
-const brideSide = new URLSearchParams(location.search).get('nha') === 'gai'
+// Bản thiệp nhà gái: link tuyenkhanhwedding.github.io, hoặc ?nha=gai / ?nha=trai trên link để chọn ngược lại → tên cô dâu và nhà gái đứng trước, "lễ vu quy" thay "lễ thành hôn", tông hồng (index.css)
+const nha = new URLSearchParams(location.search).get('nha')
+const brideSide = nha ? nha === 'gai' : brideHost
 if (brideSide) document.documentElement.dataset.nha = 'gai'
 const couple = (c: Content) => (brideSide ? [c.bride, c.groom] : [c.groom, c.bride])
 const rite = brideSide ? 'lễ vu quy' : 'lễ thành hôn'

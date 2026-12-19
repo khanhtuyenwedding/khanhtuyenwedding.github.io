@@ -25,6 +25,7 @@ npm run dev               # trang thiệp ở http://localhost:5173 (tự proxy 
 - **Tải danh sách khách:** tab *Khách mời* → *Tải file Excel (.xlsx)*.
 - **Link mời riêng từng khách:** `#/admin` → tab *Link mời* → dán danh sách tên (mỗi dòng một tên) → sao chép link từng người. Link có dạng `…/?to=Tên khách`: thiệp hiện "Trân trọng kính mời …" trên bìa và điền sẵn tên vào form xác nhận. Link chung (không có `?to=`) vẫn dùng bình thường.
 - **Bản thiệp nhà gái:** thêm `?nha=gai` vào link (hoặc chọn "Nhà gái" ở tab *Link mời*): tên cô dâu và nhà gái đứng trước, "lễ vu quy" thay "lễ thành hôn", tông hồng. Thông tin ngày giờ, địa điểm vẫn dùng chung một bộ với bản nhà trai.
+- **Link riêng của nhà gái:** `https://tuyenkhanhwedding.github.io/` là cùng mã nguồn này ở repo `tuyenkhanhwedding/tuyenkhanhwedding.github.io`, mở ra mặc định là bản nhà gái (`?nha=trai` để xem bản nhà trai). `git push origin main` đẩy lên cả hai repo (origin có hai push URL). API nhận nhiều trang: `CORS_ORIGIN` liệt kê các địa chỉ cách nhau bằng dấu phẩy.
 - **Tiêu đề/ảnh khi chia sẻ link (Zalo, Facebook):** sửa tay các thẻ `<title>` và `og:*` trong `index.html`.
 
 ## Deploy

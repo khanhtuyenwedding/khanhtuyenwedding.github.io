@@ -27,6 +27,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Repo tuyenkhanhwedding là link nhà gái: tên cô dâu đứng trước trong tiêu đề và khung xem trước khi dán link
+      - if: github.repository_owner == 'tuyenkhanhwedding'
+        run: sed -i 's/Nhật Khánh & Thanh Tuyền/Thanh Tuyền \& Nhật Khánh/g' index.html
       - run: npm test
       - run: npm run build
         env:

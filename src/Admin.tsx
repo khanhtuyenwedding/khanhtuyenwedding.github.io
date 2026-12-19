@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { api, defaultContent, loadContent, useForm, type Content, type Rsvp, type Wish } from './lib'
+import { api, brideHost, defaultContent, loadContent, useForm, type Content, type Rsvp, type Wish } from './lib'
 
 const LABELS: Record<string, string> = {
   coverTitle: 'Dòng chữ trên bìa',
@@ -152,11 +152,11 @@ function InviteLinks({ rsvps, opens, password }: { rsvps: Rsvp[]; opens: Open[];
   }
   const base = location.origin + location.pathname
   // ponytail: chọn bản thiệp cho cả danh sách đang hiện, không lưu nhà trai/nhà gái theo từng khách; cần thì thêm cột "bên" vào danh sách khách trên server
-  const [brideSide, setBrideSide] = useState(false)
+  const [brideSide, setBrideSide] = useState(brideHost)
   const rows = guestNames(names).map((name) => ({
     name,
     invited: invited.includes(name.toLowerCase()),
-    url: `${base}?to=${encodeURIComponent(name)}${brideSide ? '&nha=gai' : ''}`,
+    url: `${base}?to=${encodeURIComponent(name)}${brideSide === brideHost ? '' : brideSide ? '&nha=gai' : '&nha=trai'}`,
     // Khớp theo tên (form được điền sẵn từ link); khách tự sửa tên thì sẽ hiện là chưa phản hồi
     reply: rsvps.find((r) => r.name.toLowerCase() === name.toLowerCase()),
     open: opens.find((o) => o.name.toLowerCase() === name.toLowerCase()),

@@ -6,7 +6,8 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const PASSWORD = process.env.ADMIN_PASSWORD
-const ORIGIN = process.env.CORS_ORIGIN || '*'
+// Nhiều trang cùng gọi API (link nhà trai, link nhà gái): liệt kê cách nhau bằng dấu phẩy
+const ORIGINS = (process.env.CORS_ORIGIN || '*').split(',').map((s) => s.trim())
 const FILE = process.env.DB_FILE || fileURLToPath(new URL('./db.json', import.meta.url))
 if (!PASSWORD) throw new Error('Thiếu biến môi trường ADMIN_PASSWORD')
 
@@ -157,7 +158,8 @@ async function handle(req) {
 
 export const server = createServer(async (req, res) => {
   const headers = {
-    'Access-Control-Allow-Origin': ORIGIN,
+    'Access-Control-Allow-Origin': ORIGINS.includes(req.headers.origin) ? req.headers.origin : ORIGINS[0],
+    Vary: 'Origin',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,Authorization',
     'Access-Control-Max-Age': '86400',

@@ -26,6 +26,9 @@ export type Rsvp = Wish & { attending: boolean; guests: number; side: 'groom' | 
 
 // Nội dung mặc định: hiện khi API chưa có dữ liệu hoặc không kết nối được.
 // Ảnh/nhạc là đường dẫn tính từ thư mục public/ của FE.
+// Link tuyenkhanhwedding.github.io là của nhà gái: mở ra mặc định là bản thiệp nhà gái (xem brideSide trong Invitation.tsx)
+export const brideHost = location.hostname.startsWith('tuyenkhanh')
+
 export const defaultContent: Content = {
   coverTitle: "We're getting married!",
   groom: {
