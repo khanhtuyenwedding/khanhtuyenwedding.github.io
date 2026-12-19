@@ -62,6 +62,18 @@ export const defaultContent: Content = {
   music: 'music.wav', // Canon in D tiếng hộp nhạc (tự tổng hợp); thay bằng file mp3 của bạn nếu muốn
 }
 
+// Bản thiệp nhà gái: lễ vu quy và tiệc tổ chức riêng, chép theo thiệp giấy nhà gái. Các trường này đè lên nội dung chung khi mở bản nhà gái.
+// ponytail: để cứng trong code, admin chưa sửa được phần riêng của nhà gái; cần thì thêm một nhóm ô "nhà gái" vào tab nội dung và lưu chung trong /site
+export const brideContent: Partial<Content> = {
+  ceremonyPlace: 'Tại tư gia',
+  ceremonyAt: '2027-01-01T06:00',
+  ceremonyLunar: 'Nhằm ngày 24 tháng 11 năm Bính Ngọ',
+  partyAt: '2027-01-01T08:00',
+  partyLunar: 'Nhằm ngày 24 tháng 11 năm Bính Ngọ',
+  venue: 'Nhà Văn Hóa Khu phố Vĩnh Phú',
+  address: 'Phường Tuy Hòa, Tỉnh Đắk Lắk',
+}
+
 const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 export async function api<T>(path: string, { password, ...init }: RequestInit & { password?: string } = {}): Promise<T> {

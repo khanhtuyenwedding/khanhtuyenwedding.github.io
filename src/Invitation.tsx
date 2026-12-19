@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { CalendarPlus, Check, Copy, Gift, Heart, MapPin, MessageCircle, MessageCircleOff, Music, Send, Share2, VolumeX, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { api, brideHost, loadContent, useForm, type Content, type GiftAccount, type Wish } from './lib'
+import { api, brideContent, brideHost, loadContent, useForm, type Content, type GiftAccount, type Wish } from './lib'
 
 const WEEKDAYS = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -37,7 +37,7 @@ export default function Invitation() {
   const userPaused = useRef(false)
 
   useEffect(() => {
-    loadContent().then(setC)
+    loadContent().then((x) => setC(brideSide ? { ...x, ...brideContent } : x))
     api<Wish[]>('/wishes').then(setWishes, () => {}) // API lỗi thì chỉ là chưa có lời chúc
     // Đếm lượt xem: mỗi tab một lần (tải lại trang không tính thêm). Đánh dấu trước khi gửi để StrictMode không đếm đôi.
     if (!sessionStorage.getItem('viewed')) {
